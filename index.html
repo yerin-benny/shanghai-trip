@@ -64,8 +64,11 @@
   .place-dot{fill:var(--ink)}
   .place-name{font:700 19px var(--sans);fill:var(--ink)}
   .place-sub{font:400 14px var(--sans);fill:var(--muted)}
-  .base{fill:var(--seal);fill-opacity:.10;stroke:var(--seal);stroke-width:2;stroke-dasharray:6 5}
-  .base-name{font:700 19px var(--sans);fill:var(--seal)}
+  .base{fill:var(--ink);fill-opacity:.05;stroke:var(--muted);stroke-width:2;stroke-dasharray:6 5}
+  .base-name{font:700 19px var(--sans);fill:var(--ink)}
+  .hotel{fill:var(--seal);stroke:#fff;stroke-width:3}
+  .hotel-name{font:700 18px var(--sans);fill:var(--seal);paint-order:stroke;stroke:var(--land);stroke-width:5px;stroke-linejoin:round}
+  .hotel-sub{font:500 14px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round}
   .route{fill:none;stroke:var(--seal);stroke-width:3.5;stroke-dasharray:2 8;stroke-linecap:round;opacity:0}
   .air{font:600 15px var(--sans);fill:var(--ink)}
   .legend-text{font:500 14px var(--sans);fill:var(--ink)}
@@ -136,7 +139,7 @@
 
 <header>
   <h1>상하이, 강 하나로 이해하기</h1>
-  <p class="lede">황푸강을 사이에 두고 왼쪽(서쪽)은 옛 도시, 오른쪽(동쪽)은 고층 빌딩 숲이에요. 우리 숙소와 일정은 거의 다 강 서쪽, 반경 3km 안에 모여 있어요.</p>
+  <p class="lede">황푸강을 사이에 두고 왼쪽(서쪽)은 옛 도시, 오른쪽(동쪽)은 고층 빌딩 숲이에요. 우리 일정은 거의 다 강 서쪽, 반경 3km 안에 모여 있어요. 빨간 점은 지금 고민 중인 숙소예요.</p>
 </header>
 
 <div class="days" role="group" aria-label="날짜별로 보기">
@@ -184,7 +187,7 @@
   <!-- places -->
   <g class="place" data-days="mon tue wed thu">
     <circle class="base" cx="540" cy="245" r="60"/>
-    <text class="base-name" x="372" y="190">숙소 동네</text>
+    <text class="base-name" x="372" y="190">번화가</text>
     <text class="place-sub" x="372" y="210">난징동루 ~ 인민광장</text>
   </g>
   <g class="place" data-days="tue">
@@ -234,11 +237,37 @@
     <text class="place-sub" x="975" y="610" text-anchor="end">택시로 약 1시간</text>
   </g>
 
+  <!-- hotel candidates: always visible, not dimmed by the day filter -->
+  <g class="hotels">
+    <circle class="stn" cx="567" cy="433" r="7"/><text class="stn-label" x="584" y="424">라오시먼역</text>
+
+    <circle class="hotel" cx="604" cy="318" r="9"/>
+    <text class="hotel-name" x="590" y="330" text-anchor="end">캄파닐 번드</text>
+    <text class="hotel-sub" x="590" y="349" text-anchor="end">예원역 170m</text>
+    <text class="hotel-sub" x="590" y="367" text-anchor="end">약 67만</text>
+
+    <circle class="hotel" cx="440" cy="392" r="9"/>
+    <text class="hotel-name" x="426" y="372" text-anchor="end">캄파닐 화이하이</text>
+    <text class="hotel-sub" x="426" y="391" text-anchor="end">신천지까지 1정거장</text>
+    <text class="hotel-sub" x="426" y="409" text-anchor="end">약 58만</text>
+
+    <circle class="hotel" cx="590" cy="446" r="9"/>
+    <text class="hotel-name" x="606" y="451">데모레스</text>
+    <text class="hotel-sub" x="606" y="470">라오시먼역 앞</text>
+    <text class="hotel-sub" x="606" y="488">약 76만</text>
+
+    <circle class="hotel" cx="950" cy="142" r="9"/>
+    <text class="hotel-name" x="934" y="147" text-anchor="end">디 이튼</text>
+    <text class="hotel-sub" x="934" y="166" text-anchor="end">14호선으로 예원 3정거장</text>
+    <text class="hotel-sub" x="934" y="185" text-anchor="end">약 74만, 환불 불가</text>
+  </g>
+
   <!-- legend -->
   <g transform="translate(24,26)">
-    <rect width="190" height="74" rx="6" fill="#fff" fill-opacity=".9" stroke="var(--rule)"/>
+    <rect width="190" height="102" rx="6" fill="#fff" fill-opacity=".9" stroke="var(--rule)"/>
     <line x1="14" y1="24" x2="44" y2="24" class="l2"/><text class="legend-text" x="54" y="29">지하철 2호선 (동서)</text>
     <line x1="14" y1="52" x2="44" y2="52" class="l10"/><text class="legend-text" x="54" y="57">지하철 10호선</text>
+    <circle class="hotel" cx="29" cy="80" r="8"/><text class="legend-text" x="54" y="85">숙소 후보</text>
   </g>
 </svg>
 </figure>
@@ -249,7 +278,7 @@
   <div class="facts">
     <div class="fact" style="--c:var(--water)">
       <h3>황푸강이 도시를 반으로 나눠요</h3>
-      <p>강 서쪽(푸시)이 예원, 와이탄, 난징동루, 신천지가 있는 옛 시내예요. 숙소와 맛집도 다 이쪽이에요.</p>
+      <p>강 서쪽(푸시)이 예원, 와이탄, 난징동루, 신천지가 있는 옛 시내예요. 맛집도 다 이쪽이에요. 숙소 후보 중엔 디 이튼만 강 동쪽에 있어요.</p>
     </div>
     <div class="fact" style="--c:#C3CCC8">
       <h3>강 동쪽은 "보는" 곳이에요</h3>
@@ -268,7 +297,7 @@
 
 <section aria-labelledby="zoom">
   <h2 id="zoom">숙소 동네 확대: 난징동루 ~ 인민광장</h2>
-  <p class="intro">빨간 점이 최종 추천 3곳이에요. 빨간 띠는 차가 못 들어가는 보행자거리라서, 세 곳 모두 차가 다니는 길 쪽에 입구가 있어 밤에 택시로 문 앞까지 갈 수 있어요.</p>
+  <p class="intro">빨간 점은 처음에 추천했던 3곳이에요. 캄파닐 번드는 아래쪽 옌안루 건너에 있어요. 빨간 띠는 차가 못 들어가는 보행자거리라서, 세 곳 모두 차가 다니는 길 쪽에 입구가 있어 밤에 택시로 문 앞까지 갈 수 있어요.</p>
   <figure class="map" style="margin-left:0;margin-right:0">
   <svg viewBox="0 0 1000 600" role="img" aria-labelledby="zTitle">
     <title id="zTitle">난징동루와 인민광장 주변 숙소 후보와 맛집 위치 개념도</title>
@@ -345,7 +374,7 @@
   </svg>
   </figure>
   <div class="key">
-    <span><i class="sw" style="background:var(--seal)"></i>최종 추천 숙소</span>
+    <span><i class="sw" style="background:var(--seal)"></i>처음 추천한 숙소</span>
     <span><i class="sw" style="background:#fff;border:3px solid #9AA5A9"></i>후기 보고 뺀 곳</span>
     <span><i class="sw" style="background:var(--food)"></i>댓글 추천 맛집</span>
     <span><i class="sw bar" style="background:var(--seal);opacity:.3"></i>보행자거리</span>
@@ -371,8 +400,25 @@
   </div>
 </section>
 
+<section aria-labelledby="three">
+  <h2 id="three">지금 고민 중인 숙소</h2>
+  <p class="intro">맨 위 지도의 빨간 점이에요. 방 2개(부모님 4박, 딸 3박)를 모두 창문 있는 방으로 잡았을 때의 아고다 세금 포함 금액이에요. 트윈이 아니어도 괜찮다는 기준이에요.</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>숙소</th><th>위치</th><th>창문 있는 방</th><th>합계</th><th>메모</th></tr></thead>
+    <tbody>
+      <tr><td><strong>캄파닐 화이하이</strong><br>아고다 9.3점, 2019년 개업</td><td>강 서쪽, 13호선 화이하이중루역 근처. 신천지 1정거장</td><td class="num">22㎡ 퀸, 30㎡ 트윈<br><span class="small">1박 8.1만</span></td><td class="num"><strong>약 58만</strong></td><td>제일 싸고 방도 넓어요. 1/17 전 무료 취소. 아고다 지도의 위치 표시는 틀려요(실제 주소 淮海中路776号)</td></tr>
+      <tr><td><strong>캄파닐 번드</strong><br>아고다 8.9점</td><td>강 서쪽, 예원역 170m. 예원과 와이탄은 걸어서 가요</td><td class="num">19㎡ 퀸<br><span class="small">1박 9.5만</span></td><td class="num"><strong>약 67만</strong></td><td>제일 싸요. 1/18 전 무료 취소, 조식은 1인 약 1.4만 따로</td></tr>
+      <tr><td><strong>데모레스</strong><br>아고다 9.5점, 4성급</td><td>강 서쪽, 라오시먼역 210m. 10호선으로 신천지, 예원 1정거장</td><td class="num">24㎡ 킹<br><span class="small">1박 10.9만</span></td><td class="num"><strong>약 76만</strong></td><td>평점이 제일 높아요. 1/17 전 무료 취소. 19㎡ 싼 방(약 68만)은 창문이 없어요</td></tr>
+      <tr><td><strong>디 이튼</strong><br>아고다 8.8점, 4성급</td><td>강 동쪽 푸동, 역 70m. 14호선으로 예원 3정거장</td><td class="num">30㎡ 킹<br><span class="small">1박 10.6만</span></td><td class="num"><strong>약 74만</strong></td><td>방이 제일 넓어요. 환불 불가. 더 싼 슈페리어(약 67만)는 아고다 설명과 사진이 서로 달라요</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">2026년 12월 16일 아고다 조회. 날짜와 할인에 따라 바뀌어요.</p>
+</section>
+
 <section aria-labelledby="hotels">
-  <h2 id="hotels">숙소 후보 요금</h2>
+  <h2 id="hotels">처음 비교한 숙소 요금</h2>
   <p class="intro">부모님 방 4박(목요일 밤까지) + 딸 방 3박 기준이에요. 2026년 12월 16일 아고다에서 조회한 1/18~1/21 요금이에요. 아고다에 크게 나오는 숫자는 세금 빼기 전 가격이라, 여기엔 실제 결제하는 세금 포함 금액을 적었어요.</p>
   <div class="tbl">
   <table>
@@ -415,7 +461,7 @@
 
 <script>
   const notes = {
-    all: '숙소는 <strong>강 서쪽 난징동루~인민광장</strong>이에요. 날짜 버튼을 누르면 그날 가는 곳과 동선만 보여요.',
+    all: '빨간 점이 숙소 후보예요. <strong>디 이튼만 강 동쪽이고 나머지는 다 강 서쪽</strong>이에요. 날짜 버튼을 누르면 그날 가는 곳과 동선만 보여요.',
     mon: '밤 11시쯤 푸동공항 도착. 지하철은 끊겼을 시간이라 <strong>6인승 디디로 숙소까지 약 1시간</strong>이에요.',
     tue: '예원 구경 → 점심 대호춘 생지엔 → <strong>와이탄까지 걸어서</strong> → 숙소에서 잠깐 쉬기 → 저녁 헌지우이치엔 양꼬치 → 황푸강 유람선.',
     wed: '신천지 Polux 브런치 → 임시정부 청사 → 톈쯔팡 골목 → 해 질 녘 <strong>루자쭈이 야경</strong>(2호선 한 정거장) → 숙소.',
