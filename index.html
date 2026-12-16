@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상하이, 강 하나로 이해하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mist:#ECF0EE;
+    --land:#F8F9F6;
+    --pudong:#E8ECE5;
+    --park:#DFE7DA;
+    --water:#A5C8CD;
+    --ink:#1F2B33;
+    --muted:#5B686F;
+    --rule:#D3DBD8;
+    --road:#E1E6E3;
+    --line2:#73AE2A;
+    --line10:#9F86CC;
+    --seal:#BE3428;
+    --food:#C98A10;
+    --serif:"Gowun Batang", "Noto Serif KR", serif;
+    --sans:"IBM Plex Sans KR", "Malgun Gothic", "Microsoft YaHei", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--mist);color:var(--ink);font:400 16px/1.65 var(--sans)}
+  .wrap{max-width:1080px;margin:0 auto;padding:48px 24px 80px}
+  h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.25}
+  h1{font-size:clamp(30px,4.6vw,46px);letter-spacing:-0.01em}
+  h2{font-size:26px;margin-bottom:10px}
+  h3{font-size:19px;margin-bottom:4px}
+  p{margin:0}
+  .lede{margin-top:14px;font-size:18px;color:var(--muted);max-width:40em}
+  section{margin-top:64px}
+  section > p.intro{color:var(--muted);max-width:42em;margin-bottom:20px}
+
+  /* day switcher */
+  .days{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 14px}
+  .days button{
+    font:500 15px/1 var(--sans);color:var(--ink);background:var(--land);
+    border:1px solid var(--rule);border-radius:999px;padding:10px 16px;cursor:pointer;
+  }
+  .days button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .days button:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+  .day-note{min-height:3.3em;font-size:17px;max-width:46em}
+  .day-note strong{font-weight:600}
+
+  /* maps */
+  .map{margin-top:14px;background:var(--land);border:1px solid var(--rule);border-radius:8px;overflow-x:auto}
+  .map svg{display:block;width:100%;min-width:720px;height:auto}
+  .river{fill:none;stroke:var(--water);stroke-width:26;stroke-linecap:round}
+  .creek{fill:none;stroke:var(--water);stroke-width:8;stroke-linecap:round}
+  .pudong{fill:var(--pudong)}
+  .side{font:700 30px var(--serif);fill:#C3CCC8}
+  .water-label{font:600 17px var(--sans);fill:#5E8D94;letter-spacing:.2em}
+  .l2{fill:none;stroke:var(--line2);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+  .l10{fill:none;stroke:var(--line10);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+  .stn{fill:#fff;stroke:var(--ink);stroke-width:2.5}
+  .stn-label{font:500 13px var(--sans);fill:var(--muted)}
+  .place-dot{fill:var(--ink)}
+  .place-name{font:700 19px var(--sans);fill:var(--ink)}
+  .place-sub{font:400 14px var(--sans);fill:var(--muted)}
+  .base{fill:var(--seal);fill-opacity:.10;stroke:var(--seal);stroke-width:2;stroke-dasharray:6 5}
+  .base-name{font:700 19px var(--sans);fill:var(--seal)}
+  .route{fill:none;stroke:var(--seal);stroke-width:3.5;stroke-dasharray:2 8;stroke-linecap:round;opacity:0}
+  .air{font:600 15px var(--sans);fill:var(--ink)}
+  .legend-text{font:500 14px var(--sans);fill:var(--ink)}
+
+  .place, .stn-group{transition:opacity .2s ease}
+  svg[data-day]:not([data-day="all"]) .place{opacity:.16}
+  svg[data-day="mon"] .place[data-days~="mon"],
+  svg[data-day="tue"] .place[data-days~="tue"],
+  svg[data-day="wed"] .place[data-days~="wed"],
+  svg[data-day="thu"] .place[data-days~="thu"]{opacity:1}
+  svg[data-day="mon"] .route[data-day="mon"],
+  svg[data-day="tue"] .route[data-day="tue"],
+  svg[data-day="wed"] .route[data-day="wed"],
+  svg[data-day="thu"] .route[data-day="thu"]{opacity:1}
+
+  /* zoom map */
+  .road{stroke:var(--road);stroke-width:9;stroke-linecap:round}
+  .road-label{font:400 13px var(--sans);fill:#8A969B}
+  .walk{stroke:var(--seal);stroke-opacity:.16;stroke-width:24;stroke-linecap:round}
+  .walk-label{font:600 14px var(--sans);fill:var(--seal)}
+  .park{fill:var(--park)}
+  .park-label{font:500 15px var(--sans);fill:#6E8466}
+  .h-cheap{fill:var(--seal)}
+  .h-pricey{fill:#fff;stroke:var(--seal);stroke-width:3}
+  .h-label{font:600 15px var(--sans);fill:var(--ink)}
+  .h-label.cheap{fill:var(--seal);font-weight:700}
+  .h-out{fill:#fff;stroke:#9AA5A9;stroke-width:2.5}
+  .h-label.out{fill:#8A969B;font-weight:500}
+  .food{fill:var(--food)}
+  .food-label{font:600 14px var(--sans);fill:#8A5E06}
+  .scale{stroke:var(--ink);stroke-width:2}
+
+  .key{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:14px;color:var(--muted)}
+  .key span{display:inline-flex;align-items:center;gap:8px}
+  .sw{display:inline-block;width:14px;height:14px;border-radius:50%}
+  .sw.bar{width:22px;height:6px;border-radius:3px}
+
+  /* facts */
+  .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+  .fact{border-left:6px solid var(--c);padding:2px 0 2px 16px}
+  .fact p{color:var(--muted);max-width:34em}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:15px;background:var(--land);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+  th{font-weight:600;background:#F1F4F2}
+  tr:last-child td{border-bottom:0}
+  td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tbl{overflow-x:auto}
+  .tbl table{min-width:640px}
+  tr.pick td{background:#FBEFED}
+  .small{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
+
+  footer{margin-top:72px;font-size:14px;color:var(--muted);border-top:1px solid var(--rule);padding-top:18px;max-width:46em}
+
+  @media (max-width:720px){
+    .wrap{padding:32px 16px 64px}
+    .facts{grid-template-columns:1fr}
+    section{margin-top:48px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .place,.stn-group,.route{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>상하이, 강 하나로 이해하기</h1>
+  <p class="lede">황푸강을 사이에 두고 왼쪽(서쪽)은 옛 도시, 오른쪽(동쪽)은 고층 빌딩 숲이에요. 우리 숙소와 일정은 거의 다 강 서쪽, 반경 3km 안에 모여 있어요.</p>
+</header>
+
+<div class="days" role="group" aria-label="날짜별로 보기">
+  <button type="button" data-day="all" aria-pressed="true">전체</button>
+  <button type="button" data-day="mon" aria-pressed="false">1/18 월 도착</button>
+  <button type="button" data-day="tue" aria-pressed="false">1/19 화</button>
+  <button type="button" data-day="wed" aria-pressed="false">1/20 수</button>
+  <button type="button" data-day="thu" aria-pressed="false">1/21 목</button>
+</div>
+<p class="day-note" id="dayNote" aria-live="polite"></p>
+
+<figure class="map" style="margin-left:0;margin-right:0">
+<svg id="overview" data-day="all" viewBox="0 0 1000 700" role="img" aria-labelledby="ovTitle">
+  <title id="ovTitle">상하이 시내 개념도: 황푸강, 지하철 2호선과 10호선, 주요 동네</title>
+  <rect width="1000" height="700" fill="var(--land)"/>
+  <path class="pudong" d="M633,700 C700,600 750,560 744,509 C738,450 740,400 733,344 C726,290 705,240 706,191 C707,150 700,125 730,108 C770,92 860,88 944,76 C970,70 990,55 1000,45 L1000,700 Z"/>
+  <text class="side" x="40" y="676">강 서쪽, 푸시(浦西)</text>
+  <text class="side" x="980" y="676" text-anchor="end">강 동쪽, 푸동(浦东)</text>
+
+  <path class="creek" d="M0,191 C120,175 220,168 330,160 C440,152 560,140 611,134 C650,130 680,126 708,122"/>
+  <text class="water-label" x="250" y="158" transform="rotate(-5 250 158)">쑤저우강</text>
+  <path class="river" d="M633,700 C700,600 750,560 744,509 C738,450 740,400 733,344 C726,290 705,240 706,191 C707,150 700,125 730,108 C770,92 860,88 944,76 C970,70 990,55 1000,45"/>
+  <text class="water-label" x="776" y="470" transform="rotate(-84 776 470)">황푸강</text>
+
+  <!-- metro -->
+  <polyline class="l10" points="600,216,633,305 567,433 511,471 322,509 156,585 0,640"/>
+  <polyline class="l2" points="60,455 170,400 322,280 500,280 600,216 800,216 944,280 1000,305"/>
+  <g class="stn-group">
+    <circle class="stn" cx="170" cy="400" r="7"/><text class="stn-label" x="150" y="430">징안쓰역</text>
+    <circle class="stn" cx="322" cy="280" r="7"/><text class="stn-label" x="290" y="306">난징시루역</text>
+    <circle class="stn" cx="500" cy="280" r="7"/><text class="stn-label" x="470" y="308">인민광장역</text>
+    <circle class="stn" cx="600" cy="216" r="8"/><text class="stn-label" x="612" y="238">난징동루역</text>
+    <circle class="stn" cx="800" cy="216" r="7"/><text class="stn-label" x="812" y="210">루자쭈이역</text>
+    <circle class="stn" cx="633" cy="305" r="7"/><text class="stn-label" x="645" y="300">예원역</text>
+    <circle class="stn" cx="511" cy="471" r="7"/><text class="stn-label" x="524" y="476">신천지역</text>
+    <circle class="stn" cx="156" cy="585" r="7"/><text class="stn-label" x="168" y="604">상하이도서관역</text>
+  </g>
+
+  <!-- routes per day -->
+  <path class="route" data-day="mon" d="M975,560 C880,520 720,330 560,255"/>
+  <path class="route" data-day="tue" d="M555,255 C620,300 670,330 690,350 C700,300 690,230 674,196 C640,205 600,225 560,240"/>
+  <path class="route" data-day="wed" d="M530,262 C515,330 500,400 497,450 L494,481 C470,520 445,560 433,590 C560,560 740,360 800,236 C720,205 630,225 560,242"/>
+  <path class="route" data-day="thu" d="M520,265 C380,380 220,480 125,555 C260,430 400,320 520,262 M520,262 C420,310 280,360 172,398 C260,330 420,270 525,250 M560,258 C720,330 880,520 975,560"/>
+
+  <!-- places -->
+  <g class="place" data-days="mon tue wed thu">
+    <circle class="base" cx="540" cy="245" r="60"/>
+    <text class="base-name" x="372" y="190">숙소 동네</text>
+    <text class="place-sub" x="372" y="210">난징동루 ~ 인민광장</text>
+  </g>
+  <g class="place" data-days="tue">
+    <circle class="place-dot" cx="676" cy="190" r="7"/>
+    <text class="place-name" x="664" y="172" text-anchor="end">와이탄</text>
+    <text class="place-sub" x="664" y="192" text-anchor="end">야경, 유람선</text>
+  </g>
+  <g class="place" data-days="tue">
+    <circle class="place-dot" cx="690" cy="354" r="7"/>
+    <text class="place-name" x="702" y="376">예원</text>
+    <text class="place-sub" x="702" y="396">옛 정원과 상점가, 생지엔</text>
+  </g>
+  <g class="place" data-days="wed">
+    <circle class="place-dot" cx="800" cy="236" r="7"/>
+    <circle class="place-dot" cx="839" cy="274" r="5"/>
+    <text class="place-name" x="852" y="268">루자쭈이</text>
+    <text class="place-sub" x="852" y="288">동방명주, 상하이타워</text>
+    <text class="place-sub" x="852" y="306">IFC 레지던스</text>
+  </g>
+  <g class="place" data-days="wed">
+    <circle class="place-dot" cx="497" cy="451" r="7"/>
+    <text class="place-name" x="484" y="446" text-anchor="end">신천지</text>
+    <text class="place-sub" x="484" y="426" text-anchor="end">Polux 브런치</text>
+  </g>
+  <g class="place" data-days="wed">
+    <circle class="place-dot" cx="494" cy="483" r="6"/>
+    <text class="place-sub" x="508" y="520" style="font-weight:600;fill:var(--ink)">대한민국 임시정부 청사</text>
+  </g>
+  <g class="place" data-days="wed">
+    <circle class="place-dot" cx="433" cy="592" r="7"/>
+    <text class="place-name" x="446" y="612">톈쯔팡</text>
+    <text class="place-sub" x="446" y="632">골목 상점가</text>
+  </g>
+  <g class="place" data-days="thu">
+    <circle class="place-dot" cx="120" cy="545" r="7"/>
+    <text class="place-name" x="34" y="512">옛 프랑스 조계지</text>
+    <text class="place-sub" x="34" y="532">우캉루, 안푸루 카페 거리</text>
+  </g>
+  <g class="place" data-days="thu">
+    <circle class="place-dot" cx="172" cy="398" r="7"/>
+    <text class="place-name" x="40" y="370">징안쓰</text>
+    <text class="place-sub" x="40" y="390">난징시루 쇼핑</text>
+  </g>
+  <g class="place" data-days="mon thu">
+    <path d="M900,560 L985,560 M972,549 L985,560 L972,571" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="air" x="975" y="590" text-anchor="end">푸동공항 (동쪽으로 약 45km)</text>
+    <text class="place-sub" x="975" y="610" text-anchor="end">택시로 약 1시간</text>
+  </g>
+
+  <!-- legend -->
+  <g transform="translate(24,26)">
+    <rect width="190" height="74" rx="6" fill="#fff" fill-opacity=".9" stroke="var(--rule)"/>
+    <line x1="14" y1="24" x2="44" y2="24" class="l2"/><text class="legend-text" x="54" y="29">지하철 2호선 (동서)</text>
+    <line x1="14" y1="52" x2="44" y2="52" class="l10"/><text class="legend-text" x="54" y="57">지하철 10호선</text>
+  </g>
+</svg>
+</figure>
+
+<section aria-labelledby="facts">
+  <h2 id="facts">이 네 가지만 알면 돼요</h2>
+  <p class="intro">상하이는 서울보다 넓지만, 이번 여행에서 다닐 곳은 시내 한가운데 몇 동네뿐이에요.</p>
+  <div class="facts">
+    <div class="fact" style="--c:var(--water)">
+      <h3>황푸강이 도시를 반으로 나눠요</h3>
+      <p>강 서쪽(푸시)이 예원, 와이탄, 난징동루, 신천지가 있는 옛 시내예요. 숙소와 맛집도 다 이쪽이에요.</p>
+    </div>
+    <div class="fact" style="--c:#C3CCC8">
+      <h3>강 동쪽은 "보는" 곳이에요</h3>
+      <p>동방명주와 상하이타워가 있는 루자쭈이는 와이탄에서 바라보는 야경의 주인공이에요. 전망대에 올라갈 때만 건너가면 돼요.</p>
+    </div>
+    <div class="fact" style="--c:var(--line2)">
+      <h3>2호선은 동서로 쭉</h3>
+      <p>징안쓰, 난징시루, 인민광장, 난징동루를 지나 강 밑으로 루자쭈이까지 가요. 난징동루에서 루자쭈이는 한 정거장이에요.</p>
+    </div>
+    <div class="fact" style="--c:var(--line10)">
+      <h3>10호선은 남서쪽 대각선</h3>
+      <p>난징동루에서 예원, 신천지, 조계지(상하이도서관역)까지 한 번에 가요. 둘째 날, 셋째 날 동선이 이 선을 따라가요.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="zoom">
+  <h2 id="zoom">숙소 동네 확대: 난징동루 ~ 인민광장</h2>
+  <p class="intro">빨간 점이 최종 추천 3곳이에요. 빨간 띠는 차가 못 들어가는 보행자거리라서, 세 곳 모두 차가 다니는 길 쪽에 입구가 있어 밤에 택시로 문 앞까지 갈 수 있어요.</p>
+  <figure class="map" style="margin-left:0;margin-right:0">
+  <svg viewBox="0 0 1000 600" role="img" aria-labelledby="zTitle">
+    <title id="zTitle">난징동루와 인민광장 주변 숙소 후보와 맛집 위치 개념도</title>
+    <rect width="1000" height="600" fill="var(--land)"/>
+    <path d="M905,0 C885,160 880,330 912,600 L1000,600 L1000,0 Z" fill="var(--water)"/>
+    <text class="water-label" x="955" y="330" transform="rotate(-88 955 330)">황푸강</text>
+    <rect class="park" x="0" y="372" width="182" height="228"/>
+    <text class="park-label" x="16" y="540">인민광장 공원</text>
+    <text class="park-label" x="16" y="560">(상하이박물관)</text>
+
+    <!-- roads -->
+    <line class="road" x1="0" y1="302" x2="200" y2="295"/>
+    <line class="road" x1="200" y1="350" x2="860" y2="94"/>
+    <line class="road" x1="200" y1="405" x2="860" y2="149"/>
+    <line class="road" x1="200" y1="460" x2="860" y2="204"/>
+    <line class="road" x1="0" y1="595" x2="870" y2="515"/>
+    <line class="road" x1="212" y1="0" x2="188" y2="600"/>
+    <line class="road" x1="330" y1="0" x2="300" y2="600"/>
+    <line class="road" x1="405" y1="0" x2="377" y2="600"/>
+    <line class="road" x1="612" y1="0" x2="588" y2="600"/>
+    <line class="road" x1="692" y1="0" x2="670" y2="600"/>
+    <line class="road" x1="868" y1="0" x2="852" y2="600"/>
+    <line class="road" x1="600" y1="140" x2="860" y2="58"/>
+    <line class="walk" x1="205" y1="294" x2="600" y2="140"/>
+    <text class="walk-label" x="252" y="281" transform="rotate(-21.3 252 281)">보행자거리 (차 못 들어감)</text>
+    <text class="road-label" x="732" y="268" transform="rotate(-21.3 732 268)">푸저우루</text>
+    <text class="road-label" x="732" y="213" transform="rotate(-21.3 732 213)">한커우루</text>
+    <text class="road-label" x="732" y="158" transform="rotate(-21.3 732 158)">주장루</text>
+    <text class="road-label" x="225" y="586">옌안루</text>
+    <text class="road-label" x="202" y="22" text-anchor="end">시짱루</text>
+    <text class="road-label" x="336" y="22">저장루</text>
+    <text class="road-label" x="618" y="22">허난루</text>
+    <text class="road-label" x="836" y="22" text-anchor="end">와이탄 강변도로</text>
+
+    <!-- stations -->
+    <circle class="stn" cx="600" cy="140" r="9"/>
+    <text class="stn-label" x="614" y="128">난징동루역 (2·10호선)</text>
+    <circle class="stn" cx="196" cy="384" r="9"/>
+    <text class="stn-label" x="210" y="397">인민광장역 (1·2·8호선)</text>
+
+    <!-- bund -->
+    <circle class="place-dot" cx="852" cy="60" r="7"/>
+    <text class="h-label" x="838" y="50" text-anchor="end">와이탄 강변 (야경)</text>
+
+    <!-- food -->
+    <circle class="food" cx="226" cy="300" r="8"/>
+    <text class="food-label" x="212" y="286" text-anchor="end">헌지우이치엔 양꼬치</text>
+    <text class="road-label" x="212" y="268" text-anchor="end">제일백화점</text>
+    <circle class="food" cx="150" cy="320" r="8"/>
+    <text class="food-label" x="18" y="348">경운화 북경오리 (신세계성 9층)</text>
+
+    <!-- hotels: dropped after research -->
+    <circle class="h-out" cx="322" cy="418" r="8"/>
+    <text class="h-label out" x="308" y="423" text-anchor="end">지호텔 (뺌)</text>
+    <circle class="h-out" cx="392" cy="340" r="8"/>
+    <text class="h-label out" x="406" y="347">호텔 샬레 (뺌)</text>
+    <!-- hotels: final picks -->
+    <circle class="h-cheap" cx="304" cy="232" r="10"/>
+    <text class="h-label cheap" x="304" y="212" text-anchor="middle">2위 이텔 프리미엄</text>
+    <circle class="h-cheap" cx="400" cy="272" r="10"/>
+    <text class="h-label cheap" x="416" y="300" transform="rotate(-21.3 416 300)">3위 센트럴 호텔</text>
+    <circle class="h-cheap" cx="378" cy="582" r="10"/>
+    <text class="h-label cheap" x="394" y="588">1위 캄파닐 (옌안루 건너)</text>
+
+    <!-- yuyuan pointer -->
+    <path d="M700,540 L760,585 M745,586 L760,585 L758,570" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="h-label" x="690" y="535" text-anchor="end">예원까지 걸어서 약 20분</text>
+
+    <!-- scale -->
+    <line class="scale" x1="420" y1="500" x2="630" y2="500"/>
+    <line class="scale" x1="420" y1="492" x2="420" y2="508"/>
+    <line class="scale" x1="630" y1="492" x2="630" y2="508"/>
+    <text class="road-label" x="525" y="488" text-anchor="middle" style="fill:var(--ink)">500m, 걸어서 7분쯤</text>
+  </svg>
+  </figure>
+  <div class="key">
+    <span><i class="sw" style="background:var(--seal)"></i>최종 추천 숙소</span>
+    <span><i class="sw" style="background:#fff;border:3px solid #9AA5A9"></i>후기 보고 뺀 곳</span>
+    <span><i class="sw" style="background:var(--food)"></i>댓글 추천 맛집</span>
+    <span><i class="sw bar" style="background:var(--seal);opacity:.3"></i>보행자거리</span>
+  </div>
+</section>
+
+<section aria-labelledby="dist">
+  <h2 id="dist">숙소 동네에서 얼마나 걸릴까</h2>
+  <p class="intro">대략적인 시간이에요. 4명이면 택시(디디) 한 대가 지하철 4명 요금과 큰 차이가 없어서, 부모님 다리가 아프실 땐 택시가 편해요.</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>가는 곳</th><th>걸어서</th><th>지하철</th><th>택시</th></tr></thead>
+    <tbody>
+      <tr><td>와이탄 강변</td><td>15~20분</td><td>걷는 게 나아요</td><td>5분</td></tr>
+      <tr><td>예원</td><td>20분</td><td>10호선 1정거장 (난징동루→예원)</td><td>10분</td></tr>
+      <tr><td>루자쭈이 (동방명주)</td><td>강 건너라 못 걸어요</td><td>2호선 1정거장 (난징동루→루자쭈이)</td><td>15분</td></tr>
+      <tr><td>신천지, 임시정부 청사</td><td>25~30분</td><td>10호선 3정거장</td><td>10~15분</td></tr>
+      <tr><td>우캉루, 안푸루</td><td>멀어요</td><td>10호선 상하이도서관역 (5정거장)</td><td>20분</td></tr>
+      <tr><td>징안쓰, 난징시루</td><td>멀어요</td><td>2호선 3정거장</td><td>15분</td></tr>
+      <tr><td>푸동공항</td><td>-</td><td>밤엔 끊겨요</td><td>약 1시간, 6인승 디디</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="hotels">
+  <h2 id="hotels">숙소 후보 요금</h2>
+  <p class="intro">부모님 방 4박(목요일 밤까지) + 딸 방 3박 기준이에요. 2026년 12월 16일 아고다에서 조회한 1/18~1/21 요금이에요. 아고다에 크게 나오는 숫자는 세금 빼기 전 가격이라, 여기엔 실제 결제하는 세금 포함 금액을 적었어요.</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>숙소</th><th>부모님 방 (1박)</th><th>딸 방 (1박)</th><th>합계</th><th>메모</th></tr></thead>
+    <tbody>
+      <tr class="pick"><td><strong>1위 캄파닐 번드</strong><br>아고다</td><td class="num">9.5만<br><span class="small">19㎡ 퀸, 창문</span></td><td class="num">9.9만<br><span class="small">21㎡ 퀸+싱글</span></td><td class="num"><strong>약 68만</strong></td><td>제일 싸요. 카카오페이 할인가, 1/18 전 무료 취소, 조식 별도(1인 약 1.4만). 공원 앞이라 조용, 난징동루까지 걸어서 12분쯤</td></tr>
+      <tr class="pick"><td><strong>2위 이텔 프리미엄</strong><br>아고다</td><td class="num">10.3만<br><span class="small">15㎡ 퀸</span></td><td class="num">12.1만<br><span class="small">20㎡ 트윈</span></td><td class="num"><strong>약 78만</strong></td><td>보행자거리 바로 옆. 부모님 방을 20㎡로 올리면 약 81만. 엘리베이터 1대, 방음 약함</td></tr>
+      <tr class="pick"><td><strong>3위 센트럴 호텔</strong><br>아고다</td><td class="num">14.0만<br><span class="small">31㎡ 퀸</span></td><td class="num">14.0만<br><span class="small">31㎡ 트윈</span></td><td class="num"><strong>약 98만</strong></td><td>4성급, 방이 제일 넓어요. 부모님 동반 후기 많음. 1/17까지 무료 취소, 조식 별도</td></tr>
+      <tr><td>지호텔 인민광장 푸저우루<br>아고다</td><td class="num">10.3만</td><td class="num">12.3만</td><td class="num">약 78만</td><td>뺐어요. 청소 상태가 들쭉날쭉하고 방이 작다는 후기가 많아요</td></tr>
+      <tr><td>호텔 샬레<br>트립닷컴</td><td class="num">13.9만</td><td class="num">13.8만</td><td class="num">약 97만</td><td>뺐어요. 이 값에는 창문 없는 방이고, 비슷한 리뷰가 반복돼 평점을 믿기 어려워요</td></tr>
+      <tr><td>래디슨 하이랜드<br>아고다</td><td class="num">22.2만</td><td class="num">21.3만</td><td class="num">약 153만</td><td>조식 포함, 보행자거리 한가운데</td></tr>
+      <tr><td>그랜드 센트럴<br>아고다</td><td class="num">26.5만</td><td class="num">28.5만</td><td class="num">약 191만</td><td>조식 포함, 방 40㎡</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">싼 방일수록 창문이 없거나 환불이 안 되는 경우가 많아요. 예약 전에 창문, 취소 조건, 택시가 입구까지 오는지 세 가지만 확인하세요.</p>
+</section>
+
+<section aria-labelledby="split">
+  <h2 id="split">호텔을 나눠 묵는다면</h2>
+  <p class="intro">짐 4개를 들고 한 번 옮기는 수고가 생기는 대신, 일부를 넓은 방에서 묵을 수 있어요. 같은 호텔을 날짜별로 쪼개 예약하면 오히려 조금 비싸서, 나눈다면 다른 호텔과 섞는 경우만 의미가 있어요.</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>방법</th><th>합계</th><th>메모</th></tr></thead>
+    <tbody>
+      <tr class="pick"><td><strong>캄파닐에서 쭉</strong></td><td class="num"><strong>약 68만</strong></td><td>제일 싸고 짐 옮길 일이 없어요</td></tr>
+      <tr><td>캄파닐 2박 → 센트럴 (1/20부터)</td><td class="num">약 81만</td><td>수요일 아침에 옮겨요(택시 10분). 마지막 밤 부모님이 31㎡ 넓은 방에서 쉬다 공항 가요</td></tr>
+      <tr><td>캄파닐 1박 → 센트럴 (1/19부터)</td><td class="num">약 88만</td><td>도착한 밤만 싸게 자고, 다음 날부터 넓은 방</td></tr>
+      <tr><td>센트럴에서 쭉</td><td class="num">약 97만</td><td>제일 편하지만 제일 비싸요</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">아고다 세금 포함 금액, 2026년 12월 16일 조회. 1/20 센트럴 1박 요금은 앞뒤 날짜로 어림했어요.</p>
+</section>
+
+<footer>
+  실제 축척 지도가 아니라 위치 관계를 보여주는 개념도예요. 길 이름과 호텔 위치는 대략이고, 정확한 길 찾기는 현지에서 고덕지도(高德地图)를 쓰면 돼요.
+</footer>
+</div>
+
+<script>
+  const notes = {
+    all: '숙소는 <strong>강 서쪽 난징동루~인민광장</strong>이에요. 날짜 버튼을 누르면 그날 가는 곳과 동선만 보여요.',
+    mon: '밤 11시쯤 푸동공항 도착. 지하철은 끊겼을 시간이라 <strong>6인승 디디로 숙소까지 약 1시간</strong>이에요.',
+    tue: '예원 구경 → 점심 대호춘 생지엔 → <strong>와이탄까지 걸어서</strong> → 숙소에서 잠깐 쉬기 → 저녁 헌지우이치엔 양꼬치 → 황푸강 유람선.',
+    wed: '신천지 Polux 브런치 → 임시정부 청사 → 톈쯔팡 골목 → 해 질 녘 <strong>루자쭈이 야경</strong>(2호선 한 정거장) → 숙소.',
+    thu: '우캉루·안푸루 카페 → 점심 경운화 북경오리(인민광장 신세계성) → 징안쓰, 난징시루 → 마지막 저녁 → <strong>자정쯤 공항으로</strong>.'
+  };
+  const svg = document.getElementById('overview');
+  const note = document.getElementById('dayNote');
+  const buttons = document.querySelectorAll('.days button');
+  function show(day){
+    svg.setAttribute('data-day', day);
+    note.innerHTML = notes[day];
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.day === day)));
+  }
+  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.day)));
+  show('all');
+</script>
+</body>
+</html>
